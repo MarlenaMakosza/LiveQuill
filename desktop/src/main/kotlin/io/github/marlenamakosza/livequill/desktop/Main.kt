@@ -54,32 +54,43 @@ import androidx.compose.ui.window.rememberWindowState
 import io.github.marlenamakosza.livequill.shared.Ink
 import kotlinx.coroutines.delay
 
-fun main() = application {
-    val config = remember { Config() }
-    val viewer = remember { Viewer(config) }
-    var pinned by remember { mutableStateOf(config.pinned) }
-    DisposableEffect(Unit) {
-        viewer.start()
-        onDispose {}
-    }
-    Window(
-        onCloseRequest = ::exitApplication,
-        title = "LiveQuill",
-        state = rememberWindowState(width = 560.dp, height = 820.dp),
-    ) {
-        // Compose Desktop runs through XWayland, and KWin honors keep-above there. The flag must be
-        // set after the window is shown: set before, AWT ends up with _NET_WM_STATE_BELOW on KWin.
-        LaunchedEffect(pinned) {
-            while (!window.isShowing) delay(50)
-            window.isAlwaysOnTop = pinned
+fun main() {
+    useSystemTrustStore()
+    application {
+        val config = remember { Config() }
+        val viewer = remember { Viewer(config) }
+        var pinned by remember { mutableStateOf(config.pinned) }
+        DisposableEffect(Unit) {
+            viewer.start()
+            onDispose {}
         }
-        MaterialTheme(colorScheme = if (viewer.dark) darkColorScheme() else lightColorScheme()) {
-            App(viewer, pinned) {
-                pinned = it
-                config.pinned = it
-                config.save()
+        Window(
+            onCloseRequest = ::exitApplication,
+            title = "LiveQuill",
+            state = rememberWindowState(width = 560.dp, height = 820.dp),
+        ) {
+            // Compose Desktop runs through XWayland, and KWin honors keep-above there. The flag must be
+            // set after the window is shown: set before, AWT ends up with _NET_WM_STATE_BELOW on KWin.
+            LaunchedEffect(pinned) {
+                while (!window.isShowing) delay(50)
+                window.isAlwaysOnTop = pinned
+            }
+            MaterialTheme(colorScheme = if (viewer.dark) darkColorScheme() else lightColorScheme()) {
+                App(viewer, pinned) {
+                    pinned = it
+                    config.pinned = it
+                    config.save()
+                }
             }
         }
+    }
+}
+
+// The bundled JRE trusts only public CAs; the system store also has CAs the user installed (e.g. a homelab CA behind Caddy).
+private fun useSystemTrustStore() {
+    val store = java.io.File("/etc/ssl/certs/java/cacerts")
+    if (System.getProperty("javax.net.ssl.trustStore") == null && store.canRead()) {
+        System.setProperty("javax.net.ssl.trustStore", store.path)
     }
 }
 
