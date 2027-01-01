@@ -127,6 +127,8 @@ Android refuses an update signed with another key ("conflicts with an existing p
 
 **Connect.** The settings dialog opens on first start (later: ⚙). Enter the server IP (port 8787 is the default) and the token from `.env`. The toolbar status turns green: `● online`.
 
+Behind a reverse proxy with TLS (e.g. Caddy), enter `https://your.domain` instead. If the certificate comes from your own CA, install that CA on the tablet (Settings → Security → Install certificate → CA certificate); the desktop app trusts the CAs in the system store.
+
 | Action | How |
 |---|---|
 | Write | stylus; in finger mode also one finger |

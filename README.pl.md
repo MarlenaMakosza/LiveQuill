@@ -148,6 +148,7 @@ Przy pierwszym starcie otwierają się ustawienia (później przycisk ⚙):
 
 - **Adres serwera:** IP komputera, np. `192.168.1.10`. Port 8787 jest domyślny.
 - **Token:** wartość z `.env`.
+- **Za reverse proxy z TLS** (np. Caddy): wpisz `https://twoja.domena`. Jeśli certyfikat wystawia Twoje własne CA, zainstaluj to CA na tablecie (Ustawienia → Bezpieczeństwo → Zainstaluj certyfikat → Certyfikat CA). Aplikacja na PC ufa CA z systemowego magazynu.
 
 Na pasku status powinien zmienić się na zielone `● online`.
 
